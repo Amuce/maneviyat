@@ -18,3 +18,16 @@ Yazım kuralları:
 - `— Kaynak`: alıntının altındaki küçük kaynak satırı
 - Arapça yazılan satırlar otomatik olarak Arapça yazı tipiyle, ortalı gösterilir
 - Paragraflar arasında bir boş satır bırak
+
+## Her gün değişen kısımlar
+
+- `mesajlar/hadisler.txt`: giriş sayfasındaki "Bugünün hadisi" havuzu
+- `mesajlar/ayetler.txt`: son sayfadaki ayet havuzu
+
+Her girdinin arasında bir boş satır bırak; son satıra `— Kaynak` yaz. Sayfa her gün havuzdan bir tane seçer. Aynı gün içinde hep aynısı çıkar, ertesi gün başkası gelir ve havuz bitmeden hiçbiri tekrar etmez.
+
+Mesaj dosyalarında kullanılabilecek yer tutucular:
+
+- `{selam}`: saate ve güne göre selam ("Hayırlı geceler", "Cuma gecen mübarek olsun" gibi)
+- `{hadis}`: günün hadisi (tek başına bir satırda)
+- `{ayet}`: günün ayeti (tek başına bir satırda)

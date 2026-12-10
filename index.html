@@ -104,8 +104,10 @@ const P=[
  {k:7,n:"İnşirah Suresi",a:"",bes:1,t:[["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",1,"Senin göğsünü açıp ferahlatmadık mı?"],["وَوَضَعْنَا عَنْكَ وِزْرَكَ",2,"Yükünü senden indirmedik mi,"],["الَّذِي أَنْقَضَ ظَهْرَكَ",3,"o belini büken yükü?"],["وَرَفَعْنَا لَكَ ذِكْرَكَ",4,"Senin adını yüceltmedik mi?"],["فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",5,"Elbette zorlukla beraber bir kolaylık vardır."],["إِنَّ مَعَ الْعُسْرِ يُسْرًا",6,"Evet, zorlukla beraber bir kolaylık vardır."],["فَإِذَا فَرَغْتَ فَانْصَبْ",7,"Bir işi bitirince, hemen başka bir işe koyul."],["وَإِلٰى رَبِّكَ فَارْغَبْ",8,"Ve yalnız Rabbine yönel."]]},
  {k:21,n:"Salavat",a:"",t:[["اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ",null,"Allah'ım! Efendimiz Muhammed'e ve ailesine rahmet eyle."]]}
 ];
-const DEF={giris:"# Hoş geldin canım annem\n\nAcele etme; yavaş yavaş, içinden geldiği gibi oku.\n\nSen yalnız değilsin. Allah seninle, biz de hep yanındayız.",
- son:"# Allah kabul etsin\n\nOkuman tamamlandı anneciğim. Hayırlı geceler, tatlı uykular."};
+const DEF={giris:"# {selam}\n\nAcele etme; içinden geldiği gibi, yavaş yavaş oku.\n\n{hadis}\n\nYalnız değilsin. Allah seninle, biz de yanındayız.",
+ son:"# Allah kabul etsin\n\nOkuman tamamlandı. Eline, diline sağlık.\n\n{ayet}\n\nHayırlı geceler.",
+ hadisler:"Peygamberimiz, gece yatağına girerken Âyetü'l-Kürsî okuyanın sabaha kadar Allah'ın korumasında olacağını bildirmiştir.\n— Buhârî",
+ ayetler:"أَلَا بِذِكْرِ اللّٰهِ تَطْمَئِنُّ الْقُلُوبُ\n\"Bilin ki kalpler ancak Allah'ı anmakla huzur bulur.\"\n— Ra'd Suresi, 28. ayet"};
 const L=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const AR=/[؀-ۿ]/;
 const num=x=>String(x).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
@@ -118,12 +120,36 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.set
 const $=id=>document.getElementById(id);
 const last_i=P.length+1;
 
+function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function pick(name,seed){
+ const pool=(msgs[name]||"").replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ if(!pool.length)return "";
+ const ord=pool.map((_,i)=>i);let a=seed>>>0;
+ const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+ for(let i=ord.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+ return pool[ord[dayNum()%pool.length]];
+}
+function quote(entry){
+ if(!entry)return "";
+ return "<blockquote>"+entry.split("\n").map(l=>{l=l.trim();if(!l)return "";
+  if(/^[—–-]\s/.test(l))return '<span class="src">'+L(l)+"</span>";
+  return AR.test(l)?'<div class="arl">'+L(l)+"</div>":"<p>"+L(l)+"</p>"}).join("")+"</blockquote>";
+}
+function selam(){
+ const d=new Date(),h=d.getHours(),w=d.getDay();
+ if((w===4&&h>=17)||(w===5&&h<5))return "Cuma gecen mübarek olsun";
+ if(w===5&&h<17)return "Hayırlı cumalar";
+ return h>=5&&h<11?"Hayırlı sabahlar":h>=11&&h<17?"Hayırlı günler":h>=17&&h<21?"Hayırlı akşamlar":"Hayırlı geceler";
+}
 function md(txt){
+ txt=txt.replace(/\{selam\}/g,selam());
  const out=[];let q=null;
  const flush=()=>{if(q){out.push("<blockquote>"+q.join("")+"</blockquote>");q=null}};
  for(const raw of txt.replace(/\r/g,"").split("\n")){
   const l=raw.trim();
   if(!l){flush();continue}
+  if(l==="{hadis}"){flush();out.push(quote(pick("hadisler",7919)));continue}
+  if(l==="{ayet}"){flush();out.push(quote(pick("ayetler",104729)));continue}
   if(l.startsWith("# ")){flush();out.push("<h1>"+L(l.slice(2))+"</h1>");continue}
   if(l.startsWith(">")){const t=l.replace(/^>\s?/,"");(q=q||[]).push(AR.test(t)?'<div class="arl">'+L(t)+"</div>":"<p>"+L(t)+"</p>");continue}
   if(/^[—–-]\s/.test(l)&&(q||out.length)){const s='<span class="src">'+L(l)+"</span>";if(q){q.push(s);flush()}else out.push(s);continue}
@@ -132,7 +158,7 @@ function md(txt){
  flush();return out.join("");
 }
 async function load(name){
- try{const r=await fetch("mesajlar/"+name+".txt?v="+Date.now(),{cache:"no-store"});if(r.ok){msgs[name]=await r.text();if((name==="giris"&&S.i===0)||(name==="son"&&S.i===last_i))draw()}}catch(e){}
+ try{const r=await fetch("mesajlar/"+name+".txt?v="+Date.now(),{cache:"no-store"});if(r.ok)msgs[name]=await r.text()}catch(e){}
 }
 function ayahs(p){
  const parts=p.t.map(([tx,no],j)=>{let h;if(no==null)h=L(tx);else{const w=tx.split(" "),lw=w.pop();
@@ -202,7 +228,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 $("mx").onclick=closeMean;$("screen").addEventListener("click",closeMean);
 $("smaller").onclick=()=>{fs=Math.max(22,fs-3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
 $("bigger").onclick=()=>{fs=Math.min(48,fs+3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
-draw();load("giris");load("son");
+draw();Promise.all(["giris","son","hadisler","ayetler"].map(load)).then(()=>{if(S.i===0||S.i===last_i)draw()});
 }
 </script>
 </body>

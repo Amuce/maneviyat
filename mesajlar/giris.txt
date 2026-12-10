@@ -1,6 +1,6 @@
-# Hoş geldin canım annem
+# {selam}
 
-Bu sayfayı senin için hazırladık. Acele etme; yavaş yavaş, içinden geldiği gibi oku. Her bölümü okudukça alttaki düğmeye bir kez dokun, saymayı sayfa senin yerine tutar.
+Bu sayfayı senin için hazırladık. Acele etme; içinden geldiği gibi, yavaş yavaş oku. Her bölümü okudukça alttaki düğmeye bir kez dokun, saymayı sayfa tutar.
 
 > Hicret gecesi Peygamberimiz ile Hz. Ebû Bekir, Sevr mağarasına sığındı. Peşlerindekiler mağaranın ağzına kadar geldi. Ebû Bekir telaşlanınca Peygamberimiz ona sakin bir sesle şöyle dedi:
 > لَا تَحْزَنْ إِنَّ اللّٰهَ مَعَنَا
@@ -9,7 +9,8 @@ Bu sayfayı senin için hazırladık. Acele etme; yavaş yavaş, içinden geldi�
 
 Allah o an kalplerine huzur indirdi ve ikisini de korudu.
 
-> Peygamberimiz, gece yatağına girerken Âyetü'l-Kürsî okuyanın sabaha kadar Allah'ın korumasında olacağını, şeytanın ona yaklaşamayacağını haber vermiştir.
-— Buhârî
+Bugünün hadisi:
 
-Sen de yalnız değilsin. Allah seninle, biz de hep yanındayız.
+{hadis}
+
+Yalnız değilsin. Allah seninle, biz de yanındayız.
