@@ -172,10 +172,20 @@ function pick(name,seed){
 }
 const line=l=>/^[—–-]\s/.test(l)?'<span class="src">'+L(l)+"</span>":AR.test(l)?'<div class="arl">'+L(l)+"</div>":"<p>"+L(l)+"</p>";
 const quote=e=>e?"<blockquote>"+e.split("\n").map(l=>l.trim()).filter(Boolean).map(line).join("")+"</blockquote>":"";
+/* Diyanet dini günler takvimi (kandil: o günün akşamından ertesi sabaha kadar) */
+const OZEL=[
+ ["2026-12-10","Regaip Kandilin mübarek olsun"],["2027-01-04","Miraç Kandilin mübarek olsun"],["2027-01-22","Berat Kandilin mübarek olsun"],
+ ["2027-03-05","Kadir Gecen mübarek olsun"],["2027-08-13","Mevlid Kandilin mübarek olsun"],["2027-12-02","Regaip Kandilin mübarek olsun"],["2027-12-24","Miraç Kandilin mübarek olsun"]];
+const BAYRAM=[["2027-03-09","2027-03-11","Ramazan Bayramın mübarek olsun"],["2027-05-16","2027-05-19","Kurban Bayramın mübarek olsun"]];
+const RAMAZAN=["2027-02-08","2027-03-08"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function selam(){
- const d=new Date(),h=d.getHours(),w=d.getDay();
+ const d=new Date(),h=d.getHours(),w=d.getDay(),t=ymd(d),y=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));
+ for(const [k,m] of OZEL)if(t===k||(y===k&&h<5))return m;
+ for(const [a,b,m] of BAYRAM)if(t>=a&&t<=b)return m;
  if((w===4&&h>=17)||(w===5&&h<5))return "Cuma gecen mübarek olsun";
  if(w===5&&h<17)return "Hayırlı cumalar";
+ if(t>=RAMAZAN[0]&&t<=RAMAZAN[1])return "Hayırlı Ramazanlar";
  return h>=5&&h<11?"Hayırlı sabahlar":h>=11&&h<17?"Hayırlı günler":h>=17&&h<21?"Hayırlı akşamlar":"Hayırlı geceler";
 }
 function md(txt){
@@ -302,7 +312,7 @@ function open(go){
 }
 let lock=null;
 async function wake(){try{if("wakeLock" in navigator&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(V.view!=="home")wake();if(S.d!==today()){S=fresh();save();V.view="home";draw()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(V.view!=="home")wake();if(S.d!==today()){S=fresh();save();V.view="home"}if(V.view==="home"||V.view==="son")draw()});
 $("home").onclick=()=>open("home");
 $("meal").onclick=()=>{U.meal=!U.meal;save();$("meal").setAttribute("aria-checked",U.meal);closeMean();
  const sc=$("screen");sc.classList.toggle("m",U.meal);const h=sc.querySelector(".hint");
