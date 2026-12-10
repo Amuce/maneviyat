@@ -1,6 +1,8 @@
 # Gece Okuması
 
-Gece okunacak sure ve ayetler için sayaçlı okuma sayfası.
+Gece okunacak sure ve ayetler için okuma sayfası. Ana sayfada kutucuklar var: sayaçlı **Gece Okuması** listesi ve Yâsîn, Mülk, Fâtiha, İhlâs, Felak, Nâs sureleri. Üstteki **Meal** düğmesi açıkken ayete dokununca Türkçe anlamı açılır, kapalıyken açılmaz.
+
+Arapça metin [Tanzil Projesi](https://tanzil.net)'nin "simple" metnidir ve değiştirilmeden kullanılmıştır (`sureler.js`). Türkçe anlamlar sade bir aktarımdır, resmî bir meal değildir.
 
 ## Mesajları değiştirmek
 
@@ -28,6 +30,7 @@ Her girdinin arasında bir boş satır bırak; son satıra `— Kaynak` yaz. Say
 
 Mesaj dosyalarında kullanılabilecek yer tutucular:
 
+- `{secim}`: ana sayfadaki kutucuklar (giriş mesajında nerede durmasını istiyorsan oraya, tek başına bir satıra yaz)
 - `{selam}`: saate ve güne göre selam ("Hayırlı geceler", "Cuma gecen mübarek olsun" gibi)
 - `{hadis}`: günün hadisi (tek başına bir satırda)
 - `{ayet}`: günün ayeti (tek başına bir satırda)
