@@ -31,9 +31,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <style>
 .app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);max-width:640px;margin:0 auto}
-.top{display:flex;align-items:center;gap:6px;padding:10px 12px 6px;min-height:56px}
-.mid{flex:1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--soft);font-size:14px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px 6px;min-height:56px}
+.sp{flex:1}
+.hb{display:flex;align-items:center;gap:7px;height:42px;padding:0 13px 0 11px;border-radius:13px;border:1px solid #557a70;background:#2a4540;color:#f1eee5;font-size:15.5px;font-weight:600}
+.hb[hidden]{display:none}
+.hb:active{transform:scale(.97)}
+.mid:empty{display:none}
+.mid{order:9;flex:0 0 100%;display:flex;align-items:center;gap:6px;padding:6px 2px 0;flex-wrap:wrap;color:var(--soft);font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dot.on{background:var(--soft)}.dot.done{background:var(--grn);opacity:.8}.dot.cur{outline:2px solid var(--gold);outline-offset:2px}
 .tb{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:40px;height:40px;padding:0 9px;color:var(--soft)}
 .sw{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;height:40px;padding:0 8px;color:var(--soft);font-size:14px}
@@ -46,7 +51,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div class="app">
   <div class="top">
-    <button class="tb" id="home" aria-label="Ana sayfa" hidden>⌂</button>
+    <button class="hb" id="home" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5.5h3v5.5h5V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Ana sayfa</button>
+    <span class="sp"></span>
     <div class="mid" id="mid"></div>
     <button class="sw" id="meal" role="switch" aria-checked="true" aria-label="Türkçe anlam">Meal<i></i></button>
     <button class="tb" id="smaller" aria-label="Yazıyı küçült">A−</button><button class="tb" id="bigger" aria-label="Yazıyı büyüt">A+</button>
@@ -193,13 +199,17 @@ function md(txt){
 async function load(name){try{const r=await fetch("mesajlar/"+name+".txt?v="+Date.now(),{cache:"no-store"});if(r.ok)msgs[name]=await r.text()}catch(e){}}
 
 /* ana sayfa kutucukları */
+const SPC=75/640; // bir sayfa (~640 harf) yaklaşık 75 sn
+const dk=ch=>"≈ "+Math.max(1,Math.round(ch*SPC/60))+" dk";
+const virdCh=()=>P.reduce((t,p,i)=>t+Math.max(0,p.k-S.c[i])*p.v.reduce((a,x)=>a+x.ar.length,0)+(p.bes?Math.max(0,p.k-S.c[i])*B.length:0),0);
+const sureCh=id=>SR[id].ay.reduce((a,x)=>a+x[1].length,0)+(SR[id].bes?B.length:0);
 function tiles(){
  const done=P.filter((p,i)=>S.c[i]>=p.k).length,st=done===P.length?"g":S.c.some(x=>x>0)?"y":"";
  const vl=P.map((p,i)=>`<span class="${S.c[i]>=p.k?"d":""}"><em>${p.k}</em>${L(p.kn)}</span>`).join("");
- const vs=done===P.length?"Bugün tamamlandı":done?`Bugün ${done} / ${P.length}`:"Sayaçlı okuma";
+ const vs=done===P.length?"Bugün tamamlandı":(done?`Bugün ${done} / ${P.length} · kalan `:"")+dk(virdCh());
  let h=`<div class="tiles"><button class="tile vird" data-go="vird"><div class="vh"><b>Gece Okuması</b><span class="vs"><i class="${st}"></i>${vs}</span></div><div class="vl">${vl}</div><div class="vgo">${done&&done<P.length?"Kaldığın yerden devam et ›":"Başlamak için dokun ›"}</div></button>`;
  for(const [id,c,alt] of TILES){const s=SR[id];if(!s)continue;
-  h+=`<button class="tile ${c}" data-go="${id}"><div class="ta">${L(s.ar)}</div><div><div class="tn">${L(s.ad)}${alt?` <span class="ts">(${alt})</span>`:""}</div><div class="ts">${s.toplam} ayet${S.read[id]?' · <span class="ok">✓ bugün okundu</span>':""}</div></div></button>`}
+  h+=`<button class="tile ${c}" data-go="${id}"><div class="ta">${L(s.ar)}</div><div><div class="tn">${L(s.ad)}${alt?` <span class="ts">(${alt})</span>`:""}</div><div class="ts">${s.toplam} ayet · ${dk(sureCh(id))}${S.read[id]?' · <span class="ok">✓ bugün okundu</span>':""}</div></div></button>`}
  return h+"</div>";
 }
 
@@ -241,7 +251,6 @@ function frame(html,dock){
 function top(){
  const m=$("mid");
  if(V.view==="vird")m.innerHTML=P.map((p,i)=>`<span class="dot${S.c[i]>=p.k?" done":S.c[i]>0?" on":""}${V.i===i+1?" cur":""}"></span>`).join("");
- else if(V.view==="sure"){const n=pages(V.sid).length;m.textContent=n>1?`Sayfa ${V.pg+1} / ${n}`:""}
  else m.textContent="";
 }
 function draw(){
@@ -252,7 +261,7 @@ function draw(){
  if(V.view==="sure"){
   const s=SR[V.sid],pg=pages(V.sid),n=pg.length;V.pg=Math.min(V.pg,n-1);
   CUR=pg[V.pg].map(x=>({n:x[0],ar:x[1],tr:x[2],ref:s.ad+" "+x[0]}));
-  const rng=n>1?`${pg[V.pg][0][0]}-${pg[V.pg].at(-1)[0]}. ayetler`:`${s.toplam} ayet`;
+  const rng=n>1?`${pg[V.pg][0][0]}-${pg[V.pg].at(-1)[0]}. ayetler · Sayfa ${V.pg+1}/${n}`:`${s.toplam} ayet`;
   frame(`<div class="head"><span class="nm">${L(s.ad)} Suresi</span><span class="ay">${rng}</span></div>${U.meal?'<p class="hint">Anlamını görmek için ayete dokun</p>':""}<p class="ar" lang="ar">${verses(CUR,s.bes&&V.pg===0)}</p>`,
    `<div class="nav" style="margin-top:0"><button id="pp" ${V.pg?"":"disabled"}>‹ Önceki</button><button id="np" class="pri">${V.pg<n-1?"Sonraki sayfa ›":"Bitir ✓"}</button></div>`);
   $("pp").onclick=()=>{V.pg--;S.pg[V.sid]=V.pg;save();draw()};
