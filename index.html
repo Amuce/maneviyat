@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Gece Okuması</title>
 <meta name="claude:search" content="Sure ve ayet okuma sayfası. Ana sayfada kutucuklardan seçim yapılır: sayaçlı gece okuması listesi ya da Fatiha, Yasin, Mülk, İhlas, Felak, Nas sureleri. Sayaçta ışık kırmızıdan sarıya ve yeşile döner; ayete dokununca Türkçe anlamı açılır. Koyu, yumuşak yeşil tonlarda, gece göz yormayan bir tasarım.">
 <meta name="theme-color" content="#121c1b">
@@ -22,7 +22,7 @@
 @font-face{font-family:"Amiri";src:url("font/amiri-bold.woff") format("woff");font-weight:700;font-display:swap}
 :root{color-scheme:dark;--bg:#121c1b;--card:#182624;--line:#263734;--ink:#efece3;--soft:#a9bab2;--gold:#c2ab78;--mark:#6f4a42;
 --red:#a85a4e;--yel:#bfa04e;--grn:#6e9f78;--fs:30px}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -332,7 +332,7 @@ $("smaller").onclick=()=>setFs(-3);$("bigger").onclick=()=>setFs(3);
   else{pt.className="";pt.style.transform=""}y0=null;dy=0},{passive:true});}
 try{const v=JSON.parse(sessionStorage.getItem(KEY+"-v")||"null");sessionStorage.removeItem(KEY+"-v");if(v&&v.view&&(v.view!=="sure"||SR[v.sid]))V={...V,...v}}catch(e){}
 /* yeni sürüm varsa kendini yenile */
-const SURUM="7";
+const SURUM="8";
 async function surumKontrol(){
  try{const r=await fetch("surum.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==SURUM){const n=+(sessionStorage.getItem(KEY+"-rl")||0);if(n>=2)return;sessionStorage.setItem(KEY+"-rl",n+1);
