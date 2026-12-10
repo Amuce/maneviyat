@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="screen" id="screen"></div>
   <div id="dock"></div>
 </div>
+<div id="ptr" aria-hidden="true">Yenilemek için çek</div>
 <div id="mean" role="dialog" aria-live="polite"><div class="mh"><span id="mref"></span><button id="mx" aria-label="Kapat">Kapat</button></div><p id="mtr"></p></div>
 
 <style>
@@ -101,6 +102,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .v.sel{background:#25403b;color:#eef3ea}
 #mean{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:#1d2e2b;border-top:1px solid #3f5a52;border-radius:20px 20px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.35);z-index:5}
 #mean.open{transform:none}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-80px);background:#20322f;border:1px solid #3f5a52;color:var(--ink);font-size:14px;padding:8px 16px;border-radius:20px;opacity:0;z-index:6;pointer-events:none;transition:opacity .15s}
+#ptr.on{opacity:1}#ptr.go{background:#2e5047;border-color:#6e9f78}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #mref{color:var(--gold);font-size:15px}
 #mx{background:none;border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;color:var(--soft)}
@@ -126,7 +129,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .okc{color:var(--grn)}
 </style>
 
-<script src="sureler.js"></script>
+<script src="sureler.js?v=3"></script>
 <script>
 {
 const SR=window.SURE||{},B=window.BESMELE||"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
@@ -320,6 +323,14 @@ $("meal").onclick=()=>{U.meal=!U.meal;save();$("meal").setAttribute("aria-checke
  if(h)h.hidden=!U.meal;else if(U.meal&&(V.view==="vird"||V.view==="sure")){const a=sc.querySelector(".ar");if(a)a.insertAdjacentHTML("beforebegin",'<p class="hint">Anlamını görmek için ayete dokun</p>')}};
 const setFs=d=>{U.fs=Math.max(22,Math.min(48,U.fs+d));save();document.documentElement.style.setProperty("--fs",U.fs+"px")};
 $("smaller").onclick=()=>setFs(-3);$("bigger").onclick=()=>setFs(3);
+/* aşağı çekince yenile */
+{const sc=$("screen"),pt=$("ptr");let y0=null,dy=0;const LIM=90;
+ sc.addEventListener("touchstart",e=>{y0=sc.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+ sc.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||sc.scrollTop>0){pt.className="";return}
+  const k=Math.min(dy,LIM*1.4);pt.style.transform=`translate(-50%,${k-80}px)`;pt.className=dy>LIM?"on go":"on";pt.textContent=dy>LIM?"Bırak, yenilensin":"Yenilemek için çek"},{passive:true});
+ sc.addEventListener("touchend",()=>{if(y0!=null&&dy>LIM){pt.textContent="Yenileniyor…";try{sessionStorage.setItem(KEY+"-v",JSON.stringify(V))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
+  else{pt.className="";pt.style.transform=""}y0=null;dy=0},{passive:true});}
+try{const v=JSON.parse(sessionStorage.getItem(KEY+"-v")||"null");sessionStorage.removeItem(KEY+"-v");if(v&&v.view&&(v.view!=="sure"||SR[v.sid]))V={...V,...v}}catch(e){}
 draw();
 Promise.all(["giris","son","hadisler","ayetler"].map(load)).then(()=>{if(V.view==="home"||V.view==="son")draw()});
 }
