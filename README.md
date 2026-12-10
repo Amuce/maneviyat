@@ -34,3 +34,7 @@ Mesaj dosyalarında kullanılabilecek yer tutucular:
 - `{selam}`: saate ve güne göre selam ("Hayırlı geceler", "Cuma gecen mübarek olsun" gibi)
 - `{hadis}`: günün hadisi (tek başına bir satırda)
 - `{ayet}`: günün ayeti (tek başına bir satırda)
+
+## Güncelleme
+
+`index.html` veya `sureler.js` değiştiğinde `surum.txt` içindeki sayıyı ve `index.html`'deki `SURUM` değerini birlikte bir artır. Telefondaki uygulama açılınca bu sayıya bakar; farklıysa kendini yeniler. Sadece `mesajlar/` dosyalarını değiştirdiysen buna gerek yok, onlar her açılışta zaten yeniden okunur.

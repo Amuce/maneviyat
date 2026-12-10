@@ -331,6 +331,16 @@ $("smaller").onclick=()=>setFs(-3);$("bigger").onclick=()=>setFs(3);
  sc.addEventListener("touchend",()=>{if(y0!=null&&dy>LIM){pt.textContent="Yenileniyor…";try{sessionStorage.setItem(KEY+"-v",JSON.stringify(V))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
   else{pt.className="";pt.style.transform=""}y0=null;dy=0},{passive:true});}
 try{const v=JSON.parse(sessionStorage.getItem(KEY+"-v")||"null");sessionStorage.removeItem(KEY+"-v");if(v&&v.view&&(v.view!=="sure"||SR[v.sid]))V={...V,...v}}catch(e){}
+/* yeni sürüm varsa kendini yenile */
+const SURUM="7";
+async function surumKontrol(){
+ try{const r=await fetch("surum.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();
+  if(v&&v!==SURUM){const n=+(sessionStorage.getItem(KEY+"-rl")||0);if(n>=2)return;sessionStorage.setItem(KEY+"-rl",n+1);
+   try{sessionStorage.setItem(KEY+"-v",JSON.stringify(V))}catch(e){}location.replace(location.pathname+"?r="+Date.now())}
+  else sessionStorage.removeItem(KEY+"-rl")}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")surumKontrol()});
+surumKontrol();
 draw();
 Promise.all(["giris","son","hadisler","ayetler"].map(load)).then(()=>{if(V.view==="home"||V.view==="son")draw()});
 }
