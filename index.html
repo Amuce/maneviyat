@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="screen" id="screen"></div>
   <div id="dock"></div>
 </div>
+<div id="mean" role="dialog" aria-live="polite"><div class="mh"><span id="mref"></span><button id="mx" aria-label="Kapat">Kapat</button></div><p id="mtr"></p></div>
 
 <style>
 .msg h1{font-weight:500;font-size:30px;line-height:1.15;color:var(--gold);margin:18px 0 14px;text-wrap:balance}
@@ -61,6 +62,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bes{display:block;color:var(--soft);font-size:.9em}
 .n{display:inline-flex;align-items:center;justify-content:center;min-width:1.25em;height:1.25em;padding:0 .18em;margin:0 .15em;border-radius:1em;background:var(--mark);color:#e9ddc9;font-size:.62em;line-height:1;vertical-align:.12em}
 .nw{white-space:nowrap}
+.hint{margin:8px 0 0;font-size:13px;color:var(--soft);text-align:center;opacity:.8}
+.v{cursor:pointer;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .2s}
+.v.sel{background:#25403b;color:#eef3ea}
+#mean{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:#1d2e2b;border-top:1px solid #3f5a52;border-radius:20px 20px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.35);z-index:5}
+#mean.open{transform:none}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#mref{color:var(--gold);font-size:15px}
+#mx{background:none;border:1px solid var(--line);border-radius:10px;height:36px;padding:0 12px;color:var(--soft)}
+#mtr{margin:0;font-size:19px;line-height:1.55;color:var(--ink)}
 </style>
 
 <style>
@@ -82,16 +92,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 {
 const B="بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
+const BT="Rahmân ve Rahîm olan Allah'ın adıyla.";
 const P=[
- {k:21,n:"Besmele",a:"",t:[[B]]},
- {k:7,n:"Fatiha Suresi",a:"",t:[[B,1],["اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ",2],["اَلرَّحْمٰنِ الرَّحِيمِ",3],["مَالِكِ يَوْمِ الدِّينِ",4],["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",5],["اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",6],["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",7]]},
- {k:7,n:"İsra Suresi",a:"1. ayet",t:[["سُبْحَانَ الَّذِي أَسْرٰى بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى الَّذِي بَارَكْنَا حَوْلَهُ لِنُرِيَهُ مِنْ آيَاتِنَا إِنَّهُ هُوَ السَّمِيعُ الْبَصِيرُ",1]]},
- {k:7,n:"İsra Suresi",a:"45-46. ayetler",t:[["وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَكَ وَبَيْنَ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ حِجَابًا مَسْتُورًا",45],["وَجَعَلْنَا عَلٰى قُلُوبِهِمْ أَكِنَّةً أَنْ يَفْقَهُوهُ وَفِي آذَانِهِمْ وَقْرًا وَإِذَا ذَكَرْتَ رَبَّكَ فِي الْقُرْآنِ وَحْدَهُ وَلَّوْا عَلٰى أَدْبَارِهِمْ نُفُورًا",46]]},
- {k:3,n:"İsra Suresi",a:"110-111. ayetler",t:[["قُلِ ادْعُوا اللّٰهَ أَوِ ادْعُوا الرَّحْمٰنَ أَيًّا مَا تَدْعُوا فَلَهُ الْأَسْمَاءُ الْحُسْنٰى وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا وَابْتَغِ بَيْنَ ذٰلِكَ سَبِيلًا",110],["وَقُلِ الْحَمْدُ لِلّٰهِ الَّذِي لَمْ يَتَّخِذْ وَلَدًا وَلَمْ يَكُنْ لَهُ شَرِيكٌ فِي الْمُلْكِ وَلَمْ يَكُنْ لَهُ وَلِيٌّ مِنَ الذُّلِّ وَكَبِّرْهُ تَكْبِيرًا",111]]},
- {k:7,n:"Taha Suresi",a:"105-107. ayetler",t:[["وَيَسْأَلُونَكَ عَنِ الْجِبَالِ فَقُلْ يَنْسِفُهَا رَبِّي نَسْفًا",105],["فَيَذَرُهَا قَاعًا صَفْصَفًا",106],["لَا تَرٰى فِيهَا عِوَجًا وَلَا أَمْتًا",107]]},
- {k:7,n:"Kalem Suresi",a:"51-52. ayetler",t:[["وَإِنْ يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ",51],["وَمَا هُوَ إِلَّا ذِكْرٌ لِلْعَالَمِينَ",52]]},
- {k:7,n:"İnşirah Suresi",a:"",bes:1,t:[["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",1],["وَوَضَعْنَا عَنْكَ وِزْرَكَ",2],["الَّذِي أَنْقَضَ ظَهْرَكَ",3],["وَرَفَعْنَا لَكَ ذِكْرَكَ",4],["فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",5],["إِنَّ مَعَ الْعُسْرِ يُسْرًا",6],["فَإِذَا فَرَغْتَ فَانْصَبْ",7],["وَإِلٰى رَبِّكَ فَارْغَبْ",8]]},
- {k:21,n:"Salavat",a:"",t:[["اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ"]]}
+ {k:21,n:"Besmele",a:"",t:[[B,null,BT]]},
+ {k:7,n:"Fatiha Suresi",a:"",t:[[B,1,BT],["اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ",2,"Hamd, âlemlerin Rabbi Allah'a mahsustur."],["اَلرَّحْمٰنِ الرَّحِيمِ",3,"O, Rahmân'dır, Rahîm'dir."],["مَالِكِ يَوْمِ الدِّينِ",4,"Hesap gününün sahibidir."],["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",5,"Yalnız sana kulluk eder, yalnız senden yardım dileriz."],["اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",6,"Bizi dosdoğru yola ilet."],["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",7,"Kendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve yolunu şaşıranların yoluna değil."]]},
+ {k:7,n:"İsra Suresi",a:"1. ayet",t:[["سُبْحَانَ الَّذِي أَسْرٰى بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى الَّذِي بَارَكْنَا حَوْلَهُ لِنُرِيَهُ مِنْ آيَاتِنَا إِنَّهُ هُوَ السَّمِيعُ الْبَصِيرُ",1,"Kulunu bir gece, ona âyetlerimizden bazılarını göstermek için Mescid-i Haram'dan, çevresini bereketli kıldığımız Mescid-i Aksa'ya götüren Allah her türlü eksiklikten uzaktır. Şüphesiz O, her şeyi işitendir, görendir."]]},
+ {k:7,n:"İsra Suresi",a:"45-46. ayetler",t:[["وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَكَ وَبَيْنَ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ حِجَابًا مَسْتُورًا",45,"Kur'an okuduğun zaman, seninle ahirete inanmayanların arasına görünmeyen bir perde çekeriz."],["وَجَعَلْنَا عَلٰى قُلُوبِهِمْ أَكِنَّةً أَنْ يَفْقَهُوهُ وَفِي آذَانِهِمْ وَقْرًا وَإِذَا ذَكَرْتَ رَبَّكَ فِي الْقُرْآنِ وَحْدَهُ وَلَّوْا عَلٰى أَدْبَارِهِمْ نُفُورًا",46,"Onu anlamasınlar diye kalplerine örtüler, kulaklarına da ağırlık koyarız. Kur'an'da Rabbini tek olarak andığında, sırtlarını dönüp uzaklaşırlar."]]},
+ {k:3,n:"İsra Suresi",a:"110-111. ayetler",t:[["قُلِ ادْعُوا اللّٰهَ أَوِ ادْعُوا الرَّحْمٰنَ أَيًّا مَا تَدْعُوا فَلَهُ الْأَسْمَاءُ الْحُسْنٰى وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا وَابْتَغِ بَيْنَ ذٰلِكَ سَبِيلًا",110,"De ki: \"İster Allah diye, ister Rahmân diye dua edin; hangisiyle dua ederseniz edin, en güzel isimler O'nundur.\" Namazında sesini ne çok yükselt ne de çok kıs; ikisinin arasında bir yol tut."],["وَقُلِ الْحَمْدُ لِلّٰهِ الَّذِي لَمْ يَتَّخِذْ وَلَدًا وَلَمْ يَكُنْ لَهُ شَرِيكٌ فِي الْمُلْكِ وَلَمْ يَكُنْ لَهُ وَلِيٌّ مِنَ الذُّلِّ وَكَبِّرْهُ تَكْبِيرًا",111,"Ve de ki: \"Hamd; çocuk edinmeyen, mülkünde ortağı olmayan, acizlikten dolayı bir yardımcıya da ihtiyaç duymayan Allah'adır.\" Ve O'nu tekbirle yücelt."]]},
+ {k:7,n:"Taha Suresi",a:"105-107. ayetler",t:[["وَيَسْأَلُونَكَ عَنِ الْجِبَالِ فَقُلْ يَنْسِفُهَا رَبِّي نَسْفًا",105,"Sana dağları soruyorlar. De ki: \"Rabbim onları toz edip savuracak.\""],["فَيَذَرُهَا قَاعًا صَفْصَفًا",106,"Yerlerini dümdüz, boş bir düzlük olarak bırakacak."],["لَا تَرٰى فِيهَا عِوَجًا وَلَا أَمْتًا",107,"Orada ne bir çukur ne de bir tümsek göreceksin."]]},
+ {k:7,n:"Kalem Suresi",a:"51-52. ayetler",t:[["وَإِنْ يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ",51,"İnkâr edenler Kur'an'ı duydukları zaman neredeyse bakışlarıyla seni yerinden kaydıracaklar ve \"O kesinlikle bir delidir\" diyorlar."],["وَمَا هُوَ إِلَّا ذِكْرٌ لِلْعَالَمِينَ",52,"Oysa o, bütün âlemler için ancak bir öğüttür."]]},
+ {k:7,n:"İnşirah Suresi",a:"",bes:1,t:[["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",1,"Senin göğsünü açıp ferahlatmadık mı?"],["وَوَضَعْنَا عَنْكَ وِزْرَكَ",2,"Yükünü senden indirmedik mi,"],["الَّذِي أَنْقَضَ ظَهْرَكَ",3,"o belini büken yükü?"],["وَرَفَعْنَا لَكَ ذِكْرَكَ",4,"Senin adını yüceltmedik mi?"],["فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",5,"Elbette zorlukla beraber bir kolaylık vardır."],["إِنَّ مَعَ الْعُسْرِ يُسْرًا",6,"Evet, zorlukla beraber bir kolaylık vardır."],["فَإِذَا فَرَغْتَ فَانْصَبْ",7,"Bir işi bitirince, hemen başka bir işe koyul."],["وَإِلٰى رَبِّكَ فَارْغَبْ",8,"Ve yalnız Rabbine yönel."]]},
+ {k:21,n:"Salavat",a:"",t:[["اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ",null,"Allah'ım! Efendimiz Muhammed'e ve ailesine rahmet eyle."]]}
 ];
 const DEF={giris:"# Hoş geldin canım annem\n\nAcele etme; yavaş yavaş, içinden geldiği gibi oku.\n\nSen yalnız değilsin. Allah seninle, biz de hep yanındayız.",
  son:"# Allah kabul etsin\n\nOkuman tamamlandı anneciğim. Hayırlı geceler, tatlı uykular."};
@@ -124,15 +135,26 @@ async function load(name){
  try{const r=await fetch("mesajlar/"+name+".txt?v="+Date.now(),{cache:"no-store"});if(r.ok){msgs[name]=await r.text();if((name==="giris"&&S.i===0)||(name==="son"&&S.i===last_i))draw()}}catch(e){}
 }
 function ayahs(p){
- const parts=p.t.map(([tx,no])=>{if(no==null)return L(tx);const w=tx.split(" "),lw=w.pop();
-  return L(w.join(" "))+' <span class="nw">'+L(lw)+' <span class="n">'+num(no)+"</span></span>"});
- return (p.bes?'<span class="bes">'+B+"</span>":"")+parts.join(" ");
+ const parts=p.t.map(([tx,no],j)=>{let h;if(no==null)h=L(tx);else{const w=tx.split(" "),lw=w.pop();
+  h=L(w.join(" "))+' <span class="nw">'+L(lw)+' <span class="n">'+num(no)+"</span></span>"}
+  return '<span class="v" data-j="'+j+'">'+h+"</span>"});
+ return (p.bes?'<span class="bes v" data-j="b">'+B+"</span>":"")+parts.join(" ");
 }
+function mean(j,el){
+ const p=P[S.i-1],box=$("mean");
+ document.querySelectorAll(".v.sel").forEach(e=>e.classList.remove("sel"));
+ if(box.dataset.j===String(j)&&box.classList.contains("open")){closeMean();return}
+ el.classList.add("sel");box.dataset.j=j;
+ let ref,tr;
+ if(j==="b"){ref="Besmele";tr=BT}else{const a=p.t[j];tr=a[2];ref=a[1]==null?p.n:p.n.replace(" Suresi","")+" "+a[1]}
+ $("mref").textContent=ref;$("mtr").textContent=tr;box.classList.add("open");
+}
+function closeMean(){const b=$("mean");if(!b)return;b.classList.remove("open");b.dataset.j="";document.querySelectorAll(".v.sel").forEach(e=>e.classList.remove("sel"))}
 function dots(){
  $("dots").innerHTML=P.map((p,i)=>`<span class="dot${S.c[i]>=p.k?" done":S.c[i]>0?" on":""}${S.i===i+1?" cur":""}"></span>`).join("");
 }
 function draw(){
- clearTimeout(timer);timer=null;
+ clearTimeout(timer);timer=null;closeMean();
  document.documentElement.style.setProperty("--fs",fs+"px");
  dots();const sc=$("screen"),dk=$("dock");
  sc.style.animation="none";sc.offsetHeight;sc.style.animation="";sc.scrollTop=0;
@@ -145,7 +167,8 @@ function draw(){
   dk.style.display="none";$("again").onclick=()=>{S.c=P.map(()=>0);go(0)};return;
  }
  const p=P[S.i-1];
- sc.innerHTML=`<div class="head"><span class="cnt">${p.k} kere</span><span class="nm">${L(p.n)}</span>${p.a?`<span class="ay">${L(p.a)}</span>`:""}</div><p class="ar" lang="ar">${ayahs(p)}</p>`;
+ sc.innerHTML=`<div class="head"><span class="cnt">${p.k} kere</span><span class="nm">${L(p.n)}</span>${p.a?`<span class="ay">${L(p.a)}</span>`:""}</div><p class="hint">Anlamını görmek için ayete dokun</p><p class="ar" lang="ar">${ayahs(p)}</p>`;
+ sc.querySelectorAll(".v").forEach(e=>e.onclick=ev=>{ev.stopPropagation();mean(e.dataset.j,e)});
  dk.style.display="";
  dk.innerHTML=`<div class="row">
   <div class="side"><div class="led" id="led"></div><small id="st"></small></div>
@@ -176,6 +199,7 @@ let lock=null;
 async function wake(){try{if("wakeLock" in navigator&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(S.i>0)wake();
  if(S.d!==today()){S={d:today(),i:0,c:P.map(()=>0)};save();draw()}}});
+$("mx").onclick=closeMean;$("screen").addEventListener("click",closeMean);
 $("smaller").onclick=()=>{fs=Math.max(22,fs-3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
 $("bigger").onclick=()=>{fs=Math.min(48,fs+3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
 draw();load("giris");load("son");
