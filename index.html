@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px 6px;min-height:56px}
 .sp{flex:1}
 .hb{display:flex;align-items:center;gap:7px;height:42px;padding:0 13px 0 11px;border-radius:13px;border:1px solid #557a70;background:#2a4540;color:#f1eee5;font-size:15.5px;font-weight:600}
-.hb[hidden]{display:none}
+.hb[hidden],.sw[hidden],.tb[hidden]{display:none}
 .hb:active{transform:scale(.97)}
 .mid:empty{display:none}
 .mid{order:9;flex:0 0 100%;display:flex;align-items:center;gap:6px;padding:6px 2px 0;flex-wrap:wrap;color:var(--soft);font-size:14px}
@@ -257,6 +257,7 @@ function frame(html,dock){
  const sc=$("screen");sc.className="screen fade"+(U.meal?" m":"");sc.innerHTML=html;sc.scrollTop=0;
  void sc.offsetWidth;$("dock").innerHTML=dock||"";
  $("home").hidden=V.view==="home";
+ const rd=V.view==="vird"||V.view==="sure";["meal","smaller","bigger"].forEach(id=>$(id).hidden=!rd);
 }
 function top(){
  const m=$("mid");
