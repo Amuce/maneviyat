@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gece Okuması</title>
+<meta name="claude:search" content="Gece okunacak sure ve ayetler için sayaçlı okuma sayfası. Her bölümde kaç kere okunacağı yazar, dokundukça sayaç ilerler, ışık kırmızıdan sarıya ve yeşile döner, bölüm bitince sonrakine geçer. Koyu, yumuşak yeşil tonlarda, gece göz yormayan bir tasarım. Tesbih sayacı ve vird defteri gibi çalışır.">
+<meta name="theme-color" content="#121c1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gece Okuması">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+/* VOICE: tender, quiet, night. IDEA: a small handwritten vird card read by lamplight.
+   PICTURE: the Arabic text itself, mushaf-like, with one soft counter lamp.
+   COLOUR: deep sea-green night, sage ink, muted gold; never bright. TYPE: Amiri for Arabic, system sans for Turkish.
+   LAYOUT: one screen per part: header, flowing text, counter dock at the bottom. */
+@font-face{font-family:"Amiri";src:url("font/amiri.woff") format("woff");font-display:swap}
+:root{color-scheme:dark;--bg:#121c1b;--card:#182624;--line:#263734;--ink:#d3ddd2;--soft:#8fa59b;--gold:#c2ab78;--mark:#6f4a42;
+--red:#a85a4e;--yel:#bfa04e;--grn:#6e9f78;--fs:30px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+.dots{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--soft)}.dot.done{background:var(--grn);opacity:.8}.dot.cur{outline:2px solid var(--gold);outline-offset:2px}
+.sz{display:flex;gap:6px}
+.sz button,.nav button{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:44px;height:40px;padding:0 12px;color:var(--soft)}
+.screen{flex:1;overflow-y:auto;padding:8px 18px 20px;-webkit-overflow-scrolling:touch;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<div class="app">
+  <div class="top"><div class="dots" id="dots"></div>
+    <div class="sz"><button id="smaller" aria-label="Yazıyı küçült">A−</button><button id="bigger" aria-label="Yazıyı büyüt">A+</button></div></div>
+  <div class="screen" id="screen"></div>
+  <div id="dock"></div>
+</div>
+
+<style>
+.msg h1{font-weight:500;font-size:30px;line-height:1.15;color:var(--gold);margin:18px 0 14px;text-wrap:balance}
+.msg p{margin:0 0 14px;color:var(--ink)}
+.msg blockquote{margin:18px 0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.msg blockquote p{margin:0 0 6px}
+.msg .src{display:block;margin-top:8px;font-size:14px;color:var(--soft)}
+.msg .arl{font-family:"Amiri",serif;font-size:calc(var(--fs) * .9);line-height:2;direction:rtl;text-align:center;color:var(--gold);margin:6px 0}
+.start{display:block;width:100%;margin:22px 0 8px;height:58px;border-radius:18px;border:1px solid #3f5a52;background:#20322f;color:var(--ink);font-size:19px}
+.head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 10px;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.cnt{background:var(--gold);color:var(--bg);font-weight:700;border-radius:9px;padding:2px 10px;font-size:16px}
+.nm{font-size:21px;color:var(--gold)}.ay{font-size:15px;color:var(--soft)}
+.ar{font-family:"Amiri",serif;font-size:var(--fs);line-height:2.35;direction:rtl;text-align:center;margin:14px 0 0;color:var(--ink)}
+.bes{display:block;color:var(--soft);font-size:.9em}
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:1.25em;height:1.25em;padding:0 .18em;margin:0 .15em;border-radius:1em;background:var(--mark);color:#e9ddc9;font-size:.62em;line-height:1;vertical-align:.12em}
+.nw{white-space:nowrap}
+</style>
+
+<style>
+#dock{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#101918}
+.row{display:flex;align-items:center;justify-content:center;gap:18px}
+.tap{width:112px;height:112px;border-radius:50%;border:1px solid #3f5a52;background:radial-gradient(circle at 50% 35%,#294340,#1b2c29);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;transition:transform .08s}
+.tap:active{transform:scale(.96)}
+.tap b{font-size:30px;font-weight:600;line-height:1}.tap span{font-size:13px;color:var(--soft)}
+.led{width:26px;height:26px;border-radius:50%;background:var(--red);box-shadow:0 0 10px 1px color-mix(in srgb,var(--red) 55%,transparent);transition:background .3s,box-shadow .3s}
+.led.y{background:var(--yel);box-shadow:0 0 10px 1px color-mix(in srgb,var(--yel) 50%,transparent)}
+.led.g{background:var(--grn);box-shadow:0 0 14px 3px color-mix(in srgb,var(--grn) 55%,transparent)}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px;width:70px}
+.side small{font-size:12px;color:var(--soft);text-align:center;line-height:1.2}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.nav button{flex:1}
+.ok{color:var(--grn)}
+</style>
+
+<script>
+{
+const B="بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
+const P=[
+ {k:21,n:"Besmele",a:"",t:[[B]]},
+ {k:7,n:"Fatiha Suresi",a:"",t:[[B,1],["اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ",2],["اَلرَّحْمٰنِ الرَّحِيمِ",3],["مَالِكِ يَوْمِ الدِّينِ",4],["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",5],["اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",6],["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",7]]},
+ {k:7,n:"İsra Suresi",a:"1. ayet",t:[["سُبْحَانَ الَّذِي أَسْرٰى بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى الَّذِي بَارَكْنَا حَوْلَهُ لِنُرِيَهُ مِنْ آيَاتِنَا إِنَّهُ هُوَ السَّمِيعُ الْبَصِيرُ",1]]},
+ {k:7,n:"İsra Suresi",a:"45-46. ayetler",t:[["وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَكَ وَبَيْنَ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ حِجَابًا مَسْتُورًا",45],["وَجَعَلْنَا عَلٰى قُلُوبِهِمْ أَكِنَّةً أَنْ يَفْقَهُوهُ وَفِي آذَانِهِمْ وَقْرًا وَإِذَا ذَكَرْتَ رَبَّكَ فِي الْقُرْآنِ وَحْدَهُ وَلَّوْا عَلٰى أَدْبَارِهِمْ نُفُورًا",46]]},
+ {k:3,n:"İsra Suresi",a:"110-111. ayetler",t:[["قُلِ ادْعُوا اللّٰهَ أَوِ ادْعُوا الرَّحْمٰنَ أَيًّا مَا تَدْعُوا فَلَهُ الْأَسْمَاءُ الْحُسْنٰى وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا وَابْتَغِ بَيْنَ ذٰلِكَ سَبِيلًا",110],["وَقُلِ الْحَمْدُ لِلّٰهِ الَّذِي لَمْ يَتَّخِذْ وَلَدًا وَلَمْ يَكُنْ لَهُ شَرِيكٌ فِي الْمُلْكِ وَلَمْ يَكُنْ لَهُ وَلِيٌّ مِنَ الذُّلِّ وَكَبِّرْهُ تَكْبِيرًا",111]]},
+ {k:7,n:"Taha Suresi",a:"105-107. ayetler",t:[["وَيَسْأَلُونَكَ عَنِ الْجِبَالِ فَقُلْ يَنْسِفُهَا رَبِّي نَسْفًا",105],["فَيَذَرُهَا قَاعًا صَفْصَفًا",106],["لَا تَرٰى فِيهَا عِوَجًا وَلَا أَمْتًا",107]]},
+ {k:7,n:"Kalem Suresi",a:"51-52. ayetler",t:[["وَإِنْ يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ",51],["وَمَا هُوَ إِلَّا ذِكْرٌ لِلْعَالَمِينَ",52]]},
+ {k:7,n:"İnşirah Suresi",a:"",bes:1,t:[["أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",1],["وَوَضَعْنَا عَنْكَ وِزْرَكَ",2],["الَّذِي أَنْقَضَ ظَهْرَكَ",3],["وَرَفَعْنَا لَكَ ذِكْرَكَ",4],["فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",5],["إِنَّ مَعَ الْعُسْرِ يُسْرًا",6],["فَإِذَا فَرَغْتَ فَانْصَبْ",7],["وَإِلٰى رَبِّكَ فَارْغَبْ",8]]},
+ {k:21,n:"Salavat",a:"",t:[["اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى آلِ سَيِّدِنَا مُحَمَّدٍ"]]}
+];
+const DEF={giris:"# Hoş geldin canım annem\n\nAcele etme; yavaş yavaş, içinden geldiği gibi oku.\n\nSen yalnız değilsin. Allah seninle, biz de hep yanındayız.",
+ son:"# Allah kabul etsin\n\nOkuman tamamlandı anneciğim. Hayırlı geceler, tatlı uykular."};
+const L=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AR=/[؀-ۿ]/;
+const num=x=>String(x).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const KEY="gece-okumasi-v1";
+let S={d:today(),i:0,c:P.map(()=>0)},fs=30,msgs={...DEF},timer=null,last=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.d===today()&&s.c&&s.c.length===P.length)S=s;
+ fs=+localStorage.getItem(KEY+"-fs")||30}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-fs",fs)}catch(e){}};
+const $=id=>document.getElementById(id);
+const last_i=P.length+1;
+
+function md(txt){
+ const out=[];let q=null;
+ const flush=()=>{if(q){out.push("<blockquote>"+q.join("")+"</blockquote>");q=null}};
+ for(const raw of txt.replace(/\r/g,"").split("\n")){
+  const l=raw.trim();
+  if(!l){flush();continue}
+  if(l.startsWith("# ")){flush();out.push("<h1>"+L(l.slice(2))+"</h1>");continue}
+  if(l.startsWith(">")){const t=l.replace(/^>\s?/,"");(q=q||[]).push(AR.test(t)?'<div class="arl">'+L(t)+"</div>":"<p>"+L(t)+"</p>");continue}
+  if(/^[—–-]\s/.test(l)&&(q||out.length)){const s='<span class="src">'+L(l)+"</span>";if(q){q.push(s);flush()}else out.push(s);continue}
+  flush();out.push(AR.test(l)?'<div class="arl">'+L(l)+"</div>":"<p>"+L(l)+"</p>");
+ }
+ flush();return out.join("");
+}
+async function load(name){
+ try{const r=await fetch("mesajlar/"+name+".txt?v="+Date.now(),{cache:"no-store"});if(r.ok){msgs[name]=await r.text();if((name==="giris"&&S.i===0)||(name==="son"&&S.i===last_i))draw()}}catch(e){}
+}
+function ayahs(p){
+ const parts=p.t.map(([tx,no])=>{if(no==null)return L(tx);const w=tx.split(" "),lw=w.pop();
+  return L(w.join(" "))+' <span class="nw">'+L(lw)+' <span class="n">'+num(no)+"</span></span>"});
+ return (p.bes?'<span class="bes">'+B+"</span>":"")+parts.join(" ");
+}
+function dots(){
+ $("dots").innerHTML=P.map((p,i)=>`<span class="dot${S.c[i]>=p.k?" done":S.c[i]>0?" on":""}${S.i===i+1?" cur":""}"></span>`).join("");
+}
+function draw(){
+ clearTimeout(timer);timer=null;
+ document.documentElement.style.setProperty("--fs",fs+"px");
+ dots();const sc=$("screen"),dk=$("dock");
+ sc.style.animation="none";sc.offsetHeight;sc.style.animation="";sc.scrollTop=0;
+ if(S.i===0){
+  sc.innerHTML='<div class="msg">'+md(msgs.giris)+'<button class="start" id="go">Okumaya başla</button></div>';
+  dk.style.display="none";$("go").onclick=()=>{wake();go(1)};return;
+ }
+ if(S.i===last_i){
+  sc.innerHTML='<div class="msg">'+md(msgs.son)+'<button class="start" id="again">Baştan başla</button></div>';
+  dk.style.display="none";$("again").onclick=()=>{S.c=P.map(()=>0);go(0)};return;
+ }
+ const p=P[S.i-1];
+ sc.innerHTML=`<div class="head"><span class="cnt">${p.k} kere</span><span class="nm">${L(p.n)}</span>${p.a?`<span class="ay">${L(p.a)}</span>`:""}</div><p class="ar" lang="ar">${ayahs(p)}</p>`;
+ dk.style.display="";
+ dk.innerHTML=`<div class="row">
+  <div class="side"><div class="led" id="led"></div><small id="st"></small></div>
+  <button class="tap" id="tap" aria-label="Bir okuma say"><b id="cn"></b><span>dokun</span></button>
+  <div class="side"><button class="nav1" id="undo" style="background:var(--card);border:1px solid var(--line);border-radius:12px;height:40px;width:64px;color:var(--soft)" aria-label="Bir geri al">−1</button><small>geri al</small></div>
+ </div>
+ <div class="nav"><button id="prev">‹ Önceki</button><button id="next">Sonraki ›</button></div>`;
+ $("tap").onclick=tap;$("undo").onclick=()=>{if(S.c[S.i-1]>0){S.c[S.i-1]--;clearTimeout(timer);timer=null;save();upd()}};
+ $("prev").onclick=()=>go(S.i-1);$("next").onclick=()=>go(S.i+1);
+ upd();
+}
+function upd(){
+ const p=P[S.i-1],c=S.c[S.i-1];
+ $("cn").textContent=c+" / "+p.k;
+ const led=$("led");led.className="led"+(c>=p.k?" g":c>0?" y":"");
+ $("st").innerHTML=c>=p.k?'<span class="ok">tamam</span>':c>0?"devam":"başla";
+ dots();
+}
+function tap(){
+ const now=Date.now();if(now-last<280)return;last=now;
+ const i=S.i-1,p=P[i];if(S.c[i]>=p.k||timer)return;
+ S.c[i]++;save();upd();
+ try{navigator.vibrate&&navigator.vibrate(S.c[i]>=p.k?[40,60,40]:15)}catch(e){}
+ if(S.c[i]>=p.k)timer=setTimeout(()=>{timer=null;go(S.i+1)},1400);
+}
+function go(i){S.i=Math.max(0,Math.min(last_i,i));S.d=today();save();draw()}
+let lock=null;
+async function wake(){try{if("wakeLock" in navigator&&!lock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(S.i>0)wake();
+ if(S.d!==today()){S={d:today(),i:0,c:P.map(()=>0)};save();draw()}}});
+$("smaller").onclick=()=>{fs=Math.max(22,fs-3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
+$("bigger").onclick=()=>{fs=Math.min(48,fs+3);save();document.documentElement.style.setProperty("--fs",fs+"px")};
+draw();load("giris");load("son");
+}
+</script>
+</body>
+</html>
